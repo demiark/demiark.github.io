@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverie: a living, AI-authored interface</title>
+<meta name="description" content="Reverie is a generative AI companion whose entire screen is a living, personalized artwork rather than menus and buttons. A Demiark project, currently at the Conceptualization stage.">
+<meta name="author" content="Demiark">
+<meta property="og:title" content="Reverie">
+<meta property="og:description" content="A generative AI companion whose interface is a living, personalized artwork. A Demiark project.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='none' stroke='%23a8b6ff' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%23e8a9d8'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0a0b14;
+    --bg-2:#0e1020;
+    --ink:#eef0fb;
+    --muted:#a7adc9;
+    --faint:#737a9c;
+    --accent:#a8b6ff;
+    --accent-2:#e8a9d8;
+    --accent-3:#8fe7d6;
+    --line:rgba(168,182,255,.14);
+    --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:18px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:rgba(168,182,255,.3);color:#fff}
+
+  /* Ambient living background */
+  .aurora{
+    position:fixed;
+    inset:-20vmax;
+    z-index:0;
+    pointer-events:none;
+    filter:blur(70px);
+    opacity:.65;
+  }
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    mix-blend-mode:screen;
+    will-change:transform;
+  }
+  .b1{width:46vmax;height:46vmax;left:-6vmax;top:-8vmax;
+    background:radial-gradient(circle at 30% 30%, rgba(120,140,255,.55), transparent 60%);
+    animation:drift1 26s ease-in-out infinite;}
+  .b2{width:40vmax;height:40vmax;right:-8vmax;top:6vmax;
+    background:radial-gradient(circle at 60% 40%, rgba(232,169,216,.45), transparent 62%);
+    animation:drift2 32s ease-in-out infinite;}
+  .b3{width:50vmax;height:50vmax;left:18vmax;bottom:-18vmax;
+    background:radial-gradient(circle at 50% 50%, rgba(143,231,214,.35), transparent 60%);
+    animation:drift3 38s ease-in-out infinite;}
+  @keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.12)}}
+  @keyframes drift2{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-7vmax,9vmax) scale(.92)}}
+  @keyframes drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-6vmax,-7vmax) scale(1.1)}}
+  .veil{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at 50% -10%, transparent 30%, rgba(10,11,20,.55) 78%, var(--bg) 100%);}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .blob{animation:none !important}
+    .reveal{opacity:1 !important;transform:none !important}
+  }
+
+  /* Layout */
+  .wrap{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:0 26px}
+  header.site{display:flex;align-items:center;justify-content:space-between;
+    padding:26px 0;font-size:15px;letter-spacing:.02em}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.16em;
+    text-transform:uppercase;font-size:13px;color:var(--muted)}
+  .brand .dot{width:11px;height:11px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, var(--accent-2), var(--accent));
+    box-shadow:0 0 16px rgba(232,169,216,.7);animation:pulse 4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}
+  header.site nav a{color:var(--muted);text-decoration:none;margin-left:22px;font-size:14px;
+    transition:color .25s}
+  header.site nav a:hover{color:var(--ink)}
+  @media (max-width:620px){header.site nav{display:none}}
+
+  /* Hero */
+  .hero{padding:11vh 0 12vh;text-align:center}
+  .eyebrow{font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:var(--faint);
+    margin:0 0 26px}
+  h1{font-size:clamp(58px,15vw,140px);line-height:.92;margin:0;font-weight:600;
+    letter-spacing:-.03em;
+    background:linear-gradient(96deg,#fff 10%,var(--accent) 45%,var(--accent-2) 75%,var(--accent-3));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    background-size:200% auto;animation:shimmer 14s ease-in-out infinite}
+  @keyframes shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .tagline{font-size:clamp(20px,2.6vw,27px);color:var(--ink);max-width:680px;margin:30px auto 0;
+    font-weight:400;letter-spacing:-.01em}
+  .sub{color:var(--muted);max-width:600px;margin:20px auto 0;font-size:17px}
+  .cta{margin-top:42px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(168,182,255,.05);color:var(--muted);
+    font-size:14px;letter-spacing:.02em}
+  .pill .tick{width:7px;height:7px;border-radius:50%;background:var(--accent-3);
+    box-shadow:0 0 10px var(--accent-3)}
+  a.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 26px;border-radius:999px;
+    text-decoration:none;font-size:15px;font-weight:500;
+    background:linear-gradient(96deg,var(--accent),var(--accent-2));color:#0b0c16;
+    transition:transform .25s, box-shadow .25s;box-shadow:0 8px 30px rgba(168,182,255,.25)}
+  a.btn:hover{transform:translateY(-2px);box-shadow:0 12px 38px rgba(232,169,216,.35)}
+
+  /* Sections */
+  section{padding:7vh 0}
+  .kicker{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);
+    margin:0 0 18px;opacity:.85}
+  h2{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 22px;font-weight:600;
+    letter-spacing:-.02em}
+  h3{font-size:21px;margin:0 0 10px;font-weight:600;letter-spacing:-.01em}
+  p{color:var(--muted)}
+  p.lead{font-size:clamp(20px,2.4vw,24px);color:var(--ink);font-weight:400;max-width:760px}
+  .lede-em{color:var(--ink)}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);
+    border:0;margin:0}
+
+  .grid{display:grid;gap:22px;margin-top:40px}
+  .cols-3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:760px){.cols-3{grid-template-columns:1fr}}
+  .card{padding:28px;border-radius:18px;border:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(168,182,255,.05),rgba(168,182,255,.012));
+    transition:transform .35s, border-color .35s, background .35s}
+  .card:hover{transform:translateY(-4px);border-color:rgba(168,182,255,.32);
+    background:linear-gradient(180deg,rgba(168,182,255,.09),rgba(168,182,255,.02))}
+  .card .ic{font-size:22px;margin-bottom:16px;display:block;width:46px;height:46px;
+    display:flex;align-items:center;justify-content:center;border-radius:13px;
+    background:rgba(168,182,255,.1);border:1px solid var(--line)}
+  .card p{font-size:16px;margin:0}
+
+  .scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+  @media (max-width:760px){.scenes{grid-template-columns:1fr}}
+  .scene{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);
+    padding:24px;min-height:172px;display:flex;flex-direction:column;justify-content:flex-end}
+  .scene::before{content:"";position:absolute;inset:0;z-index:0;opacity:.9}
+  .s-ocean::before{background:radial-gradient(120% 90% at 30% 20%,#1a4d6b,#0a2438 70%)}
+  .s-affirm::before{background:radial-gradient(120% 90% at 70% 30%,#5a3a6e,#241333 70%)}
+  .s-void::before{background:radial-gradient(120% 90% at 50% 60%,#3a3f55,#13141f 70%)}
+  .scene span{position:relative;z-index:1}
+  .scene .nm{font-weight:600;color:#fff;font-size:17px}
+  .scene .ds{color:rgba(255,255,255,.72);font-size:14px;margin-top:5px;line-height:1.5}
+
+  .phase-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;margin-top:36px;align-items:start}
+  @media (max-width:760px){.phase-grid{grid-template-columns:1fr;gap:30px}}
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{position:relative;padding:14px 0 14px 30px;border-bottom:1px solid var(--line);
+    color:var(--muted);font-size:16px}
+  ul.clean li:last-child{border-bottom:0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:21px;width:9px;height:9px;
+    border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(168,182,255,.6)}
+  ul.clean li b{color:var(--ink);font-weight:600}
+
+  .quote{font-size:clamp(24px,3.6vw,38px);line-height:1.3;font-weight:500;letter-spacing:-.02em;
+    color:var(--ink);max-width:820px;margin:0}
+  .quote .hl{background:linear-gradient(96deg,var(--accent),var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+  /* Footer */
+  footer{position:relative;z-index:2;border-top:1px solid var(--line);margin-top:5vh;
+    padding:54px 0 60px}
+  .foot{display:flex;justify-content:space-between;align-items:flex-start;gap:30px;flex-wrap:wrap}
+  .foot .lead-brand{font-size:22px;font-weight:600;letter-spacing:.02em}
+  .foot p{font-size:15px;margin:8px 0 0;max-width:380px}
+  .foot a{color:var(--accent);text-decoration:none}
+  .foot a:hover{text-decoration:underline}
+  .foot .meta{text-align:right;font-size:14px;color:var(--faint)}
+  @media (max-width:620px){.foot{flex-direction:column}.foot .meta{text-align:left}}
+
+  /* Scroll reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease, transform .9s ease}
+  .reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+<div class="veil" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="site">
+    <div class="brand"><span class="dot"></span> Demiark</div>
+    <nav>
+      <a href="#what">What it is</a>
+      <a href="#experience">The experience</a>
+      <a href="#phase">The phase</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <p class="eyebrow">A Demiark project</p>
+      <h1>Reverie</h1>
+      <p class="tagline">A companion whose entire screen is a living artwork, composed for you and no one else.</p>
+      <p class="sub">Not menus and buttons, but a fluid, sensor-reactive scene authored from what it has come to know about you.</p>
+      <div class="cta">
+        <a class="btn" href="#what">Explore the concept</a>
+        <span class="pill"><span class="tick"></span> Conceptualization stage</span>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- WHAT IT IS -->
+    <section id="what" class="reveal">
+      <p class="kicker">What it is</p>
+      <h2>The interface itself is the artwork.</h2>
+      <p class="lead">Every screen today is built once and shown to everyone: the interface is a fixed product, and personalization happens only in the content placed inside a frame that never changes. Reverie inverts that premise. <span class="lede-em">The screen becomes an expressive environment, composed continuously and uniquely for one person and one relationship over time.</span></p>
+      <p style="margin-top:26px;max-width:760px">It takes the form of a desktop companion: a small screen-based device that perceives its user through camera and microphone, converses naturally by voice, and understands the social rhythm of when to speak and when to stay quiet. Its defining quality is what it renders. The interface is composed, not installed.</p>
+
+      <div class="scenes">
+        <div class="scene s-ocean">
+          <span class="nm">A sunlit sea</span>
+          <span class="ds">For someone who loves the ocean: fish that school toward their moving hand.</span>
+        </div>
+        <div class="scene s-affirm">
+          <span class="nm">A field of affirmations</span>
+          <span class="ds">For someone practising self-compassion: floating words, written in their own voice.</span>
+        </div>
+        <div class="scene s-void">
+          <span class="nm">A searching sketch-space</span>
+          <span class="ds">For someone sitting with uncertainty: an abstract, generative line-work.</span>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- THE EXPERIENCE -->
+    <section id="experience" class="reveal">
+      <p class="kicker">The experience</p>
+      <h2>Presence over utility.</h2>
+      <p class="lead">Reverie is interactive on two reinforcing layers, and immersive because there is no dashboard to operate, only an environment to inhabit.</p>
+      <div class="grid cols-3">
+        <div class="card">
+          <span class="ic">&#9788;</span>
+          <h3>A living interface</h3>
+          <p>The rendered scene responds in real time to the body. Hand position, gaze, proximity and voice energy are bound live to its behaviour, so you shape the world through gesture and presence rather than taps.</p>
+        </div>
+        <div class="card">
+          <span class="ic">&#9684;</span>
+          <h3>Voice-first, socially aware</h3>
+          <p>The companion reads presence, gaze, tone and context to decide when to engage, when to surface something on screen, and when restraint is the right response. It knows when not to speak.</p>
+        </div>
+        <div class="card">
+          <span class="ic">&#10022;</span>
+          <h3>It deepens over time</h3>
+          <p>The relationship is the work. Reverie learns your aesthetic and emotional language from the attention you freely give, so its authored scenes grow more resonant the longer you are together.</p>
+        </div>
+      </div>
+      <p style="margin-top:34px;max-width:760px;color:var(--faint)">What it shows after weeks of companionship would be meaningless to a stranger, because it is authored from a shared history.</p>
+    </section>
+
+    <hr class="divider">
+
+    <!-- QUOTE -->
+    <section class="reveal" style="padding:9vh 0">
+      <p class="quote">Less a smart speaker with a face, and more <span class="hl">a being with an expressive surface.</span></p>
+    </section>
+
+    <hr class="divider">
+
+    <!-- THE PHASE -->
+    <section id="phase" class="reveal">
+      <p class="kicker">Where it is now</p>
+      <h2>The Conceptualization phase.</h2>
+      <div class="phase-grid">
+        <div>
+          <p class="lead" style="font-size:20px">Reverie is at an early stage. This phase is deliberately pre-prototype: its purpose is to harden the creative concept, interrogate its riskiest assumptions, and explore the questions that decide whether the idea is real.</p>
+          <p style="margin-top:20px">The questions it exists to answer: Does an AI-authored, relational interface genuinely resonate with people? Can it be made reliably beautiful and safe? And does a relationship that deepens over time produce the intended experience?</p>
+        </div>
+        <div>
+          <ul class="clean">
+            <li><b>A concept and design bible</b> for the experience principles, ambient etiquette and a first set of scene archetypes.</li>
+            <li><b>A feasibility note</b> on what a generative interface, and its quality-and-safety check, can achieve now versus later.</li>
+            <li><b>A personalization and trust study</b> of how the experience deepens, and how privacy and data dignity are protected by design.</li>
+            <li><b>Concept-validation testing</b> through low-fidelity, Wizard-of-Oz demonstrations and audience feedback rather than a finished build.</li>
+            <li><b>An audience and market study</b> identifying the primary use case (companionship and emotional wellbeing) and positioning.</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:38px;max-width:780px">Reverie is, by design, a stage for Canadian interactive art. Each scene it can inhabit is intended as a commissioned, authored work of interactive digital art, created with Canadian artists, illustrators, generative-art practitioners and writers whose distinct voices become the vocabulary the experience speaks in.</p>
+    </section>
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="lead-brand"><span class="brand" style="display:inline-flex"><span class="dot"></span></span> Demiark</div>
+        <p>An interactive-media studio based in Vancouver, exploring AI-native generative interfaces as a new form of Canadian interactive digital media.</p>
+        <p style="margin-top:14px">Get in touch: <a href="mailto:14taher@gmail.com">14taher@gmail.com</a></p>
+      </div>
+      <div class="meta">
+        <div>Reverie</div>
+        <div>Conceptualization stage, 2026</div>
+        <div style="margin-top:10px">An early-stage concept in exploration.</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Gentle scroll reveal. Respects reduced-motion via CSS fallback.
+  (function(){
+    var els = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} });
+    },{threshold:.12});
+    els.forEach(function(e){io.observe(e)});
+  })();
+
+  // Subtle parallax: the aurora drifts very slightly with pointer, deepening the
+  // sense of an interface that responds to presence. Reduced-motion users skip it.
+  (function(){
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var blobs = document.querySelectorAll('.blob');
+    var tx=0,ty=0,cx=0,cy=0;
+    window.addEventListener('pointermove',function(e){
+      tx=(e.clientX/window.innerWidth-.5);
+      ty=(e.clientY/window.innerHeight-.5);
+    },{passive:true});
+    (function loop(){
+      cx+=(tx-cx)*.04; cy+=(ty-cy)*.04;
+      for(var i=0;i<blobs.length;i++){
+        var d=(i+1)*14;
+        blobs[i].style.marginLeft=(cx*d)+'px';
+        blobs[i].style.marginTop=(cy*d)+'px';
+      }
+      requestAnimationFrame(loop);
+    })();
+  })();
+</script>
+</body>
+</html>
